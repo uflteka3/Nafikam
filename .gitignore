@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+vendor/
+storage/*.key
+.phpunit.cache/
+.DS_Store
