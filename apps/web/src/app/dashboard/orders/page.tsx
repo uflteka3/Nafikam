@@ -1,2 +1,37 @@
-import DashboardShell from "@/components/dashboard-shell";import {Search,Download,Filter} from "lucide-react";
-export default function Orders(){return <DashboardShell active="Commandes"><div className="flex justify-between items-end flex-wrap gap-3"><div><div className="eyebrow">Transactions</div><h1 className="text-3xl font-extrabold mt-2">Commandes</h1><p className="muted text-sm mt-2">Consultez et suivez les achats de vos clients.</p></div><button className="btn btn-light"><Download size={16}/> Exporter</button></div><div className="grid sm:grid-cols-3 gap-4 mt-7">{[["Toutes les commandes","128"],["Payées","112"],["En attente","16"]].map(([t,n])=><div className="card p-5" key={t}><div className="text-xs muted">{t}</div><div className="stat-number mt-2">{n}</div></div>)}</div><div className="card mt-5 overflow-hidden"><div className="p-4 flex gap-3"><div className="field flex items-center gap-2 text-xs text-gray-400"><Search size={15}/>Rechercher une commande...</div><button className="btn btn-light"><Filter size={15}/></button></div><div className="table-row text-[10px] uppercase font-bold text-[#aaa8b7]"><span>Référence / Client</span><span>Produit</span><span>Total</span><span>Statut</span></div>{[["ORD-00842","Aminata Diallo","Kit Instagram Pro","15 000 F","Payée"],["ORD-00841","Moussa Traoré","Templates Canva","8 500 F","Payée"],["ORD-00840","Fatou B.","Formation Freelance","35 000 F","En attente"],["ORD-00839","Ibrahim K.","Guide WhatsApp","6 000 F","Payée"]].map(o=><div className="table-row" key={o[0]}><div><b>{o[0]}</b><div className="text-xs muted">{o[1]}</div></div><span>{o[2]}</span><b>{o[3]}</b><span className={o[4]==="Payée"?"text-green-600 text-xs font-bold":"text-orange-500 text-xs font-bold"}>{o[4]}</span></div>)}</div></DashboardShell>}
+import Link from "next/link";
+import DashboardShell from "@/components/dashboard-shell";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { databaseSetupMessage } from "@/lib/supabase/errors";
+import { formatDate, formatMoney } from "@/lib/marketplace";
+
+const PAGE_SIZE = 50;
+
+export default async function Orders({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+  const params = await searchParams;
+  const search = (params.q || "").trim().slice(0, 100);
+  const requestedPage = Number.parseInt(params.page || "1", 10);
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+  const { data: stores, error: storeError } = supabase && user ? await supabase.from("stores").select("id").eq("owner_id", user.id) : { data: [], error: null };
+  const storeIds = stores?.map((store) => store.id) ?? [];
+  const stats = supabase && storeIds.length ? await Promise.all([
+    supabase.from("orders").select("id", { count: "exact", head: true }).in("store_id", storeIds),
+    supabase.from("orders").select("id", { count: "exact", head: true }).in("store_id", storeIds).eq("status", "paid"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).in("store_id", storeIds).eq("status", "pending"),
+  ]) : [];
+  let result: { data: any[] | null; error: any; count: number | null } = { data: [], error: null, count: 0 };
+  if (supabase && storeIds.length) {
+    let query = supabase.from("orders").select("id,reference,customer_email,total_minor,currency,status,created_at", { count: "exact" }).in("store_id", storeIds);
+    if (search) query = search.includes("@") ? query.ilike("customer_email", `%${search}%`) : query.ilike("reference", `%${search}%`);
+    result = await query.order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  }
+  const orders = result.data ?? [];
+  const total = stats[0]?.count ?? 0;
+  const paid = stats[1]?.count ?? 0;
+  const pending = stats[2]?.count ?? 0;
+  const pages = Math.ceil((result.count ?? 0) / PAGE_SIZE);
+  const error = storeError || stats.find((item) => item.error)?.error || result.error;
+  const queryString = (nextPage: number) => new URLSearchParams({ ...(search ? { q: search } : {}), page: String(nextPage) }).toString();
+  return <DashboardShell active="Commandes"><div><div className="eyebrow">Transactions</div><h1 className="text-3xl font-extrabold mt-2">Commandes</h1><p className="muted text-sm mt-2">Consultez les commandes enregistrées dans votre boutique.</p></div>{error && <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{databaseSetupMessage(error)}</p>}<div className="grid sm:grid-cols-3 gap-4 mt-7">{[["Toutes", total],["Payées", paid],["En attente", pending]].map(([title, count]) => <div className="card p-5" key={title}><div className="text-xs muted">{title}</div><div className="stat-number mt-2">{count}</div></div>)}</div><form method="get" className="card mt-5 p-4 flex gap-3"><input name="q" defaultValue={search} maxLength={100} className="field" placeholder="Référence ou adresse e-mail"/><button className="btn btn-light" type="submit">Rechercher</button></form>{orders.length ? <div className="card mt-5 overflow-hidden"><div className="table-row text-[10px] uppercase font-bold text-[#aaa8b7]"><span>Référence / Client</span><span>Date</span><span>Total</span><span>Statut</span></div>{orders.map((order) => <div className="table-row" key={order.id}><div><b>{order.reference}</b><div className="text-xs muted mt-1">{order.customer_email}</div></div><span className="text-sm">{formatDate(order.created_at)}</span><b>{formatMoney(order.total_minor, order.currency)}</b><span className="text-xs font-bold">{order.status === "paid" ? "Payée" : order.status === "pending" ? "En attente" : order.status}</span></div>)}</div> : !error && <div className="card p-8 mt-5 text-center"><h2 className="font-extrabold">{search ? "Aucune commande correspondante" : "Aucune commande enregistrée"}</h2><p className="muted text-sm mt-2">Les paiements ne sont pas encore configurés. Nafikam ne crée pas de commandes ou de paiements fictifs.</p></div>}{pages > 1 && <nav aria-label="Pages des commandes" className="flex items-center justify-center gap-3 mt-6"><Link aria-disabled={page <= 1} className={`btn btn-light ${page <= 1 ? "opacity-50 pointer-events-none" : ""}`} href={`/dashboard/orders?${queryString(page - 1)}`}>Précédent</Link><span className="text-xs muted">Page {page} sur {pages} · {result.count} résultat{result.count === 1 ? "" : "s"}</span><Link aria-disabled={page >= pages} className={`btn btn-light ${page >= pages ? "opacity-50 pointer-events-none" : ""}`} href={`/dashboard/orders?${queryString(page + 1)}`}>Suivant</Link></nav>}</DashboardShell>;
+}
