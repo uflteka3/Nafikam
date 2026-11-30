@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Paramètres" title="Paramètres de votre espace" description="Profil, sécurité, identité de marque, notifications et préférences." icon="⚙" emptyTitle="Personnalisez votre espace"/>}

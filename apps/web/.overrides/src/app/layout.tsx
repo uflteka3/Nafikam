@@ -1,0 +1,3 @@
+import type { Metadata } from "next";import "./globals.css";
+export const metadata:Metadata={title:"NAFIKAM — Le commerce digital prend racine ici",description:"La plateforme de commerce digital pensée pour les créateurs, entrepreneurs et communautés d'Afrique.",metadataBase:new URL("https://nafikam.vercel.app"),openGraph:{title:"NAFIKAM — Le commerce digital prend racine ici",description:"Créez, vendez et développez votre activité numérique."}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="fr"><body>{children}</body></html>}

@@ -1,0 +1,1 @@
+import Link from "next/link";export function Brand({light=false}:{light?:boolean}){return <Link href="/" className="brand" style={{color:light?"white":"var(--ink)"}}><span className="brand-mark">N</span><span>nafikam<span style={{color:"var(--blue)"}}>.</span></span></Link>}export default Brand;

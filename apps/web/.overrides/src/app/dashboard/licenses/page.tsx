@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Licences" title="Licences & clés d'accès" description="Gérez les clés, activations et droits d'utilisation de vos produits." icon="⌑" emptyTitle="Aucune licence créée"/>}

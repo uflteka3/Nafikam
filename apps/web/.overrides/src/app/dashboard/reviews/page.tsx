@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Avis clients" title="Avis & témoignages" description="Collectez les retours clients et transformez-les en preuves de confiance." icon="☆" emptyTitle="Vos premiers avis restent à écrire"/>}

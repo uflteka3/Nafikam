@@ -1,10 +1,10 @@
 {
   "name": "nafikam-web",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "cat .buildparts/part-* > /tmp/nafikam-source.tar.gz && tar -xzf /tmp/nafikam-source.tar.gz -C . && rm -rf .buildparts",
+    "prebuild": "cat .buildparts/part-* > /tmp/nafikam-source.tar.gz && tar -xzf /tmp/nafikam-source.tar.gz -C . && cp -R .overrides/. . && rm -rf .buildparts .overrides",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

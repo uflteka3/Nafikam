@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Commandes" title="Commandes" description="Suivez les achats, statuts de paiement et livraisons." stats={["Toutes les commandes","En attente","Payées","Remboursées"]} icon="↗" emptyTitle="Aucune commande pour le moment"/>}

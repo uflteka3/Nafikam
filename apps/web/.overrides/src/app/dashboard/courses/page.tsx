@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Formations" title="Studio de formation" description="Structurez vos parcours en modules, chapitres, leçons et ressources." action="Créer une formation" icon="▣" emptyTitle="Transmettez votre savoir à votre rythme"/>}

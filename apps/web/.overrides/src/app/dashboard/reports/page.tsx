@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Rapports" title="Rapports & exports" description="Préparez vos relevés et exportez vos données métier." icon="▥" emptyTitle="Vos rapports apparaîtront ici"/>}

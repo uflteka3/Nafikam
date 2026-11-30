@@ -1,0 +1,1 @@
+import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Clients" title="Vos clients" description="Centralisez vos acheteurs, leurs achats et leurs préférences." stats={["Clients","Nouveaux clients","Clients récurrents"]} icon="◉" emptyTitle="Votre communauté commence ici"/>}
