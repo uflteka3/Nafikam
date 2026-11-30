@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "cat .buildparts/part-* > /tmp/nafikam-source.tar.gz && tar -xzf /tmp/nafikam-source.tar.gz -C . && rm -rf .buildparts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
