@@ -1,2 +1,1 @@
-import {Sparkles} from "lucide-react";
-export default function Brand({light=false}:{light?:boolean}){return <a href="/" className="flex items-center gap-2 font-extrabold tracking-tight text-xl"><span className="w-9 h-9 rounded-xl bg-violet text-white grid place-items-center"><Sparkles size={19}/></span><span className={light?"text-white":""}>nafikam<span className="text-violet">.</span></span></a>}
+export default function Brand({light=false}:{light?:boolean}){return <a href="/" aria-label="Accueil Nafikam" data-light={light?"true":"false"} className="flex items-center gap-2"><img src="/nafikam-logo.jpg" alt="Nafikam" width={72} height={48} style={{display:"block",width:72,height:48,objectFit:"contain",background:"#fff",borderRadius:6}}/></a>}

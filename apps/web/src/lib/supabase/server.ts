@@ -34,6 +34,12 @@ export async function createSupabaseServerClient() {
   });
 }
 
+export async function createClient() {
+  const client = await createSupabaseServerClient();
+  if (!client) throw new Error("Configuration Supabase manquante.");
+  return client;
+}
+
 export function isSupabaseConfigured() {
   return Boolean(supabaseUrl() && supabaseAnonKey());
 }

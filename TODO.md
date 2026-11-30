@@ -1,38 +1,32 @@
 # TODO Nafikam — étape 1 approuvée
 
-> Les critères cochés sont implémentés localement et compilés. L’utilisation réelle reste conditionnée aux variables publiques Supabase et à l’application manuelle de la migration; la base partagée n’a pas été modifiée.
+> Le dépôt contient le socle vendeur de l’étape 1, désormais adapté au schéma Supabase Nafikam déjà actif. La migration additive d’intégration est fournie pour revue, mais n’a pas été appliquée à la base partagée. Les fonctions commerciales avancées restent à construire.
 
-## Authentification vendeur Supabase
-- [x] Remplacer l’inscription et la connexion de démonstration par des formulaires liés à Supabase Auth.
-- [x] Créer et fermer une session vendeur côté serveur; protéger l’espace vendeur; afficher des erreurs et états de configuration compréhensibles.
-- [x] Ne jamais envoyer une clé privilégiée au navigateur et documenter les variables publiques attendues pour le déploiement.
+## Authentification vendeur et boutique
+- [x] Relier l’inscription et la connexion à Supabase Auth, en utilisant le trigger de profil déjà présent.
+- [x] Créer la première boutique inactive après l’authentification, de façon idempotente, sans remplacer le trigger existant.
+- [x] Protéger l’espace vendeur et afficher des erreurs d’authentification/configuration compréhensibles.
 
-## Schéma Supabase et sécurité des données
-- [x] Ajouter une migration SQL versionnée pour profils, boutiques, produits, commandes, lignes de commande, clients, paiements, événements de paiement normalisés et fichiers de produit, avec contraintes, indexes et politiques RLS.
-- [x] Fournir la migration pour revue sans exécution automatique sur la base partagée.
-- [x] Définir des politiques afin que les vendeurs ne lisent ou modifient que leurs données; le catalogue public n’expose que les produits et boutiques publiés via des vues limitées.
+## Intégration du schéma Supabase existant
+- [x] Aligner les pages et actions sur les colonnes existantes : `stores.default_currency/is_active`, `products.title/product_type/price`, `orders.order_number/buyer_email/total/payment_status`.
+- [x] Conserver les tables, politiques RLS, triggers et vues du projet existant; retirer du dépôt la migration générique incompatible qui n’a jamais été appliquée.
+- [x] Préparer une migration additive avec deux vues publiques limitées (boutiques actives, produits publiés et listés) et une RPC de métriques vendeur en `security invoker`.
+- [ ] Relire et appliquer explicitement cette migration après confirmation; aucun DDL n’a encore été exécuté sur la base partagée.
+- [ ] Renseigner `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`/clé publiable dans l’environnement de déploiement, sans committer de `.env.local`.
 
-## Gestion réelle du catalogue
-- [x] Lister, rechercher et filtrer les produits du vendeur connecté depuis Supabase, avec état vide explicite, pagination et compteurs exacts.
-- [x] Créer un produit numérique avec validation des champs et choix du statut brouillon ou publié.
-- [x] Prendre en charge les types fichier numérique, formation, licence, bundle, coaching et service dans le modèle de données.
+## Gestion du catalogue et vitrines publiques
+- [x] Lister, rechercher et filtrer les produits du vendeur depuis les tables réelles, avec compteurs exacts, pagination et statuts existants.
+- [x] Créer des produits avec validation du type et du prix selon la devise de la boutique; enregistrer les noms/colonnes actuels de Supabase.
+- [x] Permettre au vendeur de modifier le nom, le slug, la description et la visibilité de sa boutique.
+- [x] Raccorder la marketplace et les vitrines aux vues publiques dédiées prévues par la migration, sans accorder une lecture anonyme générale aux tables sources.
 
-## Boutique publique et paramètres vendeur
-- [x] Permettre au vendeur de modifier le nom, le slug, la description et le statut de sa boutique.
-- [x] Afficher une page publique par slug avec uniquement les produits publiés et un état vide compréhensible.
-- [x] Adapter les pages de boutique et interfaces principales aux écrans mobiles.
+## Tableau de bord et opérations
+- [x] Lire les commandes/clients du vendeur à travers les règles RLS existantes et afficher `payment_status` distinct de l’état de commande.
+- [x] Prévoir des compteurs exacts de repli; le revenu agrégé nécessite que la migration RPC soit appliquée.
+- [x] Ne pas simuler de paiement, marquer une commande comme payée via l’application ni proposer un retrait réel sans prestataire configuré.
+- [ ] Connecter un fournisseur de paiement, ses webhooks signés, remboursements et le registre de règlement avant tout checkout réel.
 
-## Tableau de bord, commandes et clients
-- [x] Remplacer les chiffres du tableau de bord par des agrégats réels calculés côté base et des commandes réelles.
-- [x] Afficher commandes et clients du vendeur avec compteurs exacts et listes paginées, sans exposer les enregistrements d’autres boutiques.
-- [x] Tant qu’un fournisseur de paiement n’est pas choisi et configuré, ne pas simuler un paiement, marquer une commande comme payée via l’application ni proposer un retrait réel.
-
-## Références et documentation
-- [x] Ajouter un manifeste cohérent avec les 11 routes de pages disponibles.
-- [x] Mettre à jour README et exemple d’environnement avec la configuration, la migration et les limites actuelles.
-- [x] Vérifier TypeScript, le build Next.js, le diff, et les réponses HTTP de l’accueil, des assets et du manifeste de routes.
-
-## À faire avant l’activation réelle
-- [ ] Configurer `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` avec les valeurs publiques appropriées pour l’environnement.
-- [ ] Relire puis appliquer explicitement la migration dans Supabase; tester ensuite Auth, catalogue, boutique et agrégats avec le schéma actif.
-- [ ] Choisir/configurer un fournisseur de paiement et ses webhooks avant d’activer checkout, livraison payante ou retraits.
+## Vérifications et portée
+- [x] Relancer TypeScript, le vrai `npm run build` (avec le `prebuild` de production) et les vérifications HTTP après l’adaptation au schéma actif.
+- [ ] Tester la connexion réelle, le catalogue, les vitrines et les métriques après validation/applique de la migration et configuration des variables publiques.
+- [ ] Étape 1 seulement : checkout, livraison sécurisée, retraits, marketing avancé, affiliés, abonnements et autres modules Maketou/Chariow ne sont pas encore implémentés dans l’interface.
