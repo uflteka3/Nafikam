@@ -1,1 +1,1 @@
-import WorkspacePage from "@/components/workspace-page";export default function Page(){return <WorkspacePage active="Ma boutique" title="Votre boutique" description="Construisez une vitrine qui porte votre identité." action="Configurer ma boutique" actionHref="/dashboard/settings" icon="◈" emptyTitle="Votre vitrine attend sa personnalité"/>}
+import SellerConsole from "@/components/seller-console";export default function Page(){return <SellerConsole section="store"/>}
