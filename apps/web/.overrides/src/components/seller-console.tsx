@@ -45,7 +45,7 @@ export default function SellerConsole({section}:{section:Section}) {
   let coverUrl=editing?.cover_image_url||null;if(cover){const up=await upload(cover,"nafikam-public",store.id+"/products/covers");coverUrl=up.url}
   const payload={store_id:store.id,title:title.trim(),slug:slugify(title),description:description.trim(),short_description:description.trim().slice(0,180),product_type:type,status,currency,price:Number(price),compare_at_price:compare?Number(compare):null,cover_image_url:coverUrl,is_free:Number(price)===0,is_marketplace_listed:status==="published",published_at:status==="published"?(editing?.published_at||new Date().toISOString()):null,updated_at:new Date().toISOString()};
   let product: Row;
-  if(editing){const {data,error:e2}=await db.from("products").update(payload).eq("id",product.id).eq("store_id",store.id).select("*").single();if(e2)throw e2;product=data}
+  if(editing){const {data,error:e2}=await db.from("products").update(payload).eq("id",editing.id).eq("store_id",store.id).select("*").single();if(e2)throw e2;product=data}
   else{const {data,error:e2}=await db.from("products").insert(payload).select("*").single();if(e2)throw e2;product=data}
   if(file){const up=await upload(file,"nafikam-deliveries",store.id+"/"+product.id);const {error:e3}=await db.from("product_files").insert({store_id:store.id,product_id:product.id,storage_path:up.path,file_name:file.name,mime_type:file.type,size_bytes:file.size,is_preview:false});if(e3)throw e3}
   if(variantName.trim()){const v={store_id:store.id,product_id:product.id,name:variantName.trim(),price:Number(variantPrice||price),currency,stock_quantity:variantStock===""?null:Number(variantStock),options:{}};const {error:e4}=await db.from("product_variants").insert(v);if(e4)throw e4}
